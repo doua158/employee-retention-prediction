@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attrition Predictor - Doua 4DS8</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+    <style>
+        :root{--primary:#8b5cf6;--success:#10b981;--danger:#ef4444;--warning:#f59e0b;--bg:#0f0f23;--card:rgba(255,255,255,0.08);--text:#e2e8f0;--gradient:linear-gradient(135deg,#8b5cf6,#ec4899)}
+        body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;background-image:radial-gradient(circle at 10% 20%,rgba(139,92,246,0.15),transparent 20%),radial-gradient(circle at 90% 80%,rgba(236,72,153,0.15),transparent 20%)}
+        header{text-align:center;padding:4rem 2rem}
+        h1{font-family:'Space Grotesk',sans-serif;font-size:4.5rem;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        .container{max-width:1300px;margin:0 auto;padding:2rem}
+        .card{background:var(--card);backdrop-filter:blur(20px);border-radius:24px;padding:3rem;border:1px solid rgba(255,255,255,0.1);box-shadow:0 20px 40px rgba(0,0,0,0.3)}
+        .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:2rem;margin:3rem 0}
+        label{display:block;margin-bottom:10px;font-weight:600}
+        input,select{width:100%;padding:1.2rem 1.5rem;background:rgba(255,255,255,0.1);border:2px solid transparent;border-radius:16px;color:var(--text);font-size:1.1rem;transition:all .4s}
+        input:focus,select:focus{border-color:var(--primary);outline:none;box-shadow:0 0 0 4px rgba(139,92,246,0.3)}
+        button{width:100%;padding:1.5rem;background:var(--gradient);color:white;border:none;border-radius:16px;font-size:1.8rem;font-weight:800;cursor:pointer}
+        button:hover{transform:translateY(-5px);box-shadow:0 20px 40px rgba(139,92,246,0.4)}
+        .result{margin-top:4rem;padding:3rem;background:var(--card);border-radius:24px;text-align:center;animation:fade 1s}
+        .circle svg{width:220px;height:220px;margin:2rem auto}
+        @keyframes fade{from{opacity:0;transform:translateY(30px)}to{opacity:1}}
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Attrition Predictor Pro</h1>
+        <p style="font-size:1.8rem;opacity:0.9">Doua • 4DS8 • MLOps 2025</p>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <form method="POST">
+                <div class="form-grid">
+                    <div><label>Âge</label><input type="number" name="age" value="35" required></div>
+                    <div><label>Voyages pro</label><select name="travel"><option>Non-Travel</option><option>Travel_Rarely</option><option selected>Travel_Frequently</option></select></div>
+                    <div><label>Département</label><select name="dept"><option>R&D</option><option>Sales</option><option>Human Resources</option></select></div>
+                    <div><label>Distance domicile-travail (km)</label><input type="number" name="distance" value="10" required></div>
+                    <div><label>Domaine études</label><select name="education"><option>Life Sciences</option><option>Medical</option><option>Marketing</option><option>Technical Degree</option><option>Other</option></select></div>
+                    <div><label>Genre</label><select name="gender"><option>Male</option><option>Female</option></select></div>
+                    <div><label>Poste</label><select name="jobrole"><option>Sales Executive</option><option>Research Scientist</option><option>Laboratory Technician</option><option>Manager</option><option>Healthcare Representative</option><option>Manufacturing Director</option></select></div>
+                    <div><label>Statut marital</label><select name="marital"><option>Single</option><option>Married</option><option>Divorced</option></select></div>
+                    <div><label>Salaire mensuel (€)</label><input type="number" name="income" value="5000" required></div>
+                    <div><label>Satisfaction (1-4)</label><input type="number" name="satisfaction" min="1" max="4" value="3" required></div>
+                    <div><label>Équilibre vie pro/perso (1-4)</label><input type="number" name="balance" min="1" max="4" value="3" required></div>
+                    <div><label>Ancienneté (années)</label><input type="number" name="years" value="5" required></div>
+                    <div><label>Performance (3-4)</label><input type="number" name="rating" min="3" max="4" value="3" required></div>
+                    <div><label>Heures supplémentaires</label><select name="overtime"><option>Yes</option><option selected>No</option></select></div>
+                </div>
+                <button type="submit">Prédire le risque de départ</button>
+            </form>
+
+            {% if result %}
+            <div class="result">
+                <h2 style="color: {{ color }}; font-size: 4rem; margin: 2rem 0;">
+                    {{ result }}
+                </h2>
+
+                <div class="circle">
+                    <svg viewBox="0 0 200 200">
+                        <circle cx="100" cy="100" r="90" fill="none" stroke="#333" stroke-width="16"/>
+                        <circle cx="100" cy="100" r="90" fill="none" stroke="{{ color }}" stroke-width="16" 
+                                stroke-dasharray="{{ proba * 2.83 }} 283" transform="rotate(-90 100 100)">
+                            <animate attributeName="stroke-dasharray" from="0 283" to="{{ proba * 2.83 }} 283" dur="2s" fill="freeze"/>
+                        </circle>
+                        <text x="100" y="110" text-anchor="middle" fill="white" font-size="42" font-weight="bold">{{ "%.1f"|format(proba) }}%</text>
+                    </svg>
+                </div>
+
+                <p style="font-size: 1.8rem; margin: 2rem 0; line-height: 1.8;">
+                    <strong>Recommandation RH :</strong><br>{{ reco }}
+                </p>
+            </div>
+
+            {% if confetti %}
+            <script>confetti({particleCount: 300, spread: 100, origin: { y: 0.6 }});</script>
+            {% endif %}
+            {% endif %}
+
+            {% if error %}
+            <div class="result" style="color:#ef4444">Erreur : {{ error }}</div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

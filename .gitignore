@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.ipynb_checkpoints/
+
+# Virtual env
+venv/
+.venv/
+
+# MLflow tracking artifacts (very large)
+mlruns/
+mlflow.db
+mlflow
+
+# Data (optional: keep if you want versioned small sample data only)
+data/
+
+# Secrets
+.env
+*.key
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
